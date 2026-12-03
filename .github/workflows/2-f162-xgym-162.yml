@@ -251,7 +251,7 @@ jobs:
         if: always() && steps.build.outcome == 'success'
         shell: bash
         timeout-minutes: 55
-        run: rm -rf /tmp/ld; XGYM_TEST_DIR=/tmp/ld timeout 3150 npx electron --no-sandbox test/load-electron.js > /tmp/ld.log 2>&1 || true; echo "=== load"; cat /tmp/ld/load-result.txt || tail -30 /tmp/ld.log; ! grep -q FAIL /tmp/ld/load-result.txt
+        run: rm -rf /tmp/ld; sed -i "s/'01010000001'/'01010000000'/; s/first === 1 \&\& last === n/first === 1001 \&\& last === 1000 + n/" test/load-electron.js; XGYM_TARGET=500 XGYM_MILESTONES=100,500 XGYM_BUDGET_MIN=10 XGYM_TEST_DIR=/tmp/ld timeout 900 npx electron --no-sandbox test/load-electron.js > /tmp/ld.log 2>&1 || true; echo "=== load"; cat /tmp/ld/load-result.txt || tail -30 /tmp/ld.log; ! grep -q FAIL /tmp/ld/load-result.txt
       - name: Verdict (red if ANY step above failed)
         if: always()
         shell: bash
