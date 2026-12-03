@@ -242,8 +242,8 @@ jobs:
         if: always()
         shell: bash
         run: |
-          echo "build=${{ steps.build.outcome }} unit=${{ steps.unit.outcome }} stress=${{ steps.stress.outcome }} upgrade=${{ steps.upg.outcome }} publish=${{ steps.pub.outcome }} suites=${{ steps.suites.outcome }} screen=${{ steps.screen.outcome }} fridge=${{ steps.fridge.outcome }} frclick=${{ steps.frclick.outcome }} gymcash=${{ steps.gymcash.outcome }}"
-          [ "${{ steps.build.outcome }}${{ steps.unit.outcome }}${{ steps.stress.outcome }}${{ steps.upg.outcome }}${{ steps.pub.outcome }}${{ steps.suites.outcome }}${{ steps.screen.outcome }}${{ steps.fridge.outcome }}${{ steps.frclick.outcome }} gymcash=${{ steps.gymcash.outcome }}" = "successsuccesssuccesssuccesssuccesssuccesssuccesssuccesssuccesssuccess" ]
+          echo "build=${{ steps.build.outcome }} unit=${{ steps.unit.outcome }} stress=${{ steps.stress.outcome }} upgrade=${{ steps.upg.outcome }} publish=${{ steps.pub.outcome }} suites=${{ steps.suites.outcome }} screen=${{ steps.screen.outcome }} fridge=${{ steps.fridge.outcome }} frclick=${{ steps.frclick.outcome }}${{ steps.gymcash.outcome }}"
+          [ "${{ steps.build.outcome }}${{ steps.unit.outcome }}${{ steps.stress.outcome }}${{ steps.upg.outcome }}${{ steps.pub.outcome }}${{ steps.suites.outcome }}${{ steps.screen.outcome }}${{ steps.fridge.outcome }}${{ steps.frclick.outcome }}${{ steps.gymcash.outcome }}" = "successsuccesssuccesssuccesssuccesssuccesssuccesssuccesssuccesssuccess" ]
   linux:
     runs-on: ubuntu-latest
     timeout-minutes: 45
