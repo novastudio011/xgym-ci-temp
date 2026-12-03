@@ -1,0 +1,331 @@
+name: xgym-162
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack uploaded CI file set
+        shell: bash
+        run: unzip -o '*-xgym-ci-upload-set.zip'
+      - name: Copy the 1.4.0 tree (repo root files are the 1.4.0 source) into old/
+        shell: bash
+        run: |
+          mkdir -p old/app
+          cp main.js preload.js store.js auth.js wa.js package.json package-lock.json LICENSE-X-GYM.txt old/
+          cp core.js font.css index.html login.html THIRD-PARTY-LICENSES.txt old/app/
+          cp LICENSE-X-GYM.txt old/app/
+          grep -n '"version"' old/package.json; grep -c restoreMember old/app/core.js || true
+      - name: Restore folder layout (1.4.1 base), then overlay the 1.7.0 files (uploads carry a counter prefix)
+        shell: bash
+        run: |
+          mv -f 1-core.js core.js; mv -f 2-index.html index.html; mv -f 3-package.json package.json; mv -f 4-core.test.js core.test.js
+          mkdir -p app test
+          for f in core.js font.css index.html login.html THIRD-PARTY-LICENSES.txt; do mv "$f" app/; done
+          cp LICENSE-X-GYM.txt app/
+          for f in auth-electron.js auth.test.js cairo-time.js ci-run.js clickall-electron.js core.test.js fakewa.js fresh-cashier-electron.js fuzz-report.js money-audit.js plans-electron.js powerloss.js previews-electron.js promo.test.js qr-decode-tool.py qr-decode.js qr-electron.js reports-electron.js roles-electron.js scanner-electron.js shots-electron.js store.test.js stress-wa.js stress.js ui-electron.js wa-electron.js wadirect-electron.js walink.test.js; do mv "$f" test/; done
+          for u in *v150-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)?v150-//')"; [ "$u" = "v150-$n" ] || mv -f "$u" "v150-$n"; done
+          mv -f v150-core.js app/core.js; mv -f v150-index.html app/index.html; mv -f v150-main.js main.js; mv -f v150-package.json package.json
+          mv -f v150-core.test.js test/core.test.js; mv -f v150-v150-electron.js test/v150-electron.js 2>/dev/null || mv -f v150-electron.js test/v150-electron.js
+          mv -f v150-stress-photos.js test/stress-photos.js; mv -f v150-upgrade-test.js test/upgrade-test.js; mv -f v150-clickall-electron.js test/clickall-electron.js; mv -f v150-ci-run.js test/ci-run.js
+          grep -n '"version"' package.json; grep -c validPhoto app/core.js app/index.html; ls v150-* 2>/dev/null || true
+      - name: Final overlay (f150 files win over everything else)
+        shell: bash
+        run: |
+          for u in *f150-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)?f150-//')"; [ "$u" = "f150-$n" ] || mv -f "$u" "f150-$n"; done
+          mkdir -p build
+          mv -f f150-package.json package.json; mv -f f150-core.js app/core.js; mv -f f150-ui-electron.js test/ui-electron.js; mv -f f150-photoscan-electron.js test/v150-electron.js
+          mv -f f150-screen-electron.js test/screen-electron.js; mv -f f150-previews-electron.js test/previews-electron.js; mv -f f150-afterpack.js afterpack.js; mv -f f150-icon.ico build/icon.ico
+          grep -n '"version"\|afterPack\|rcedit' package.json; ls -la build afterpack.js; grep -c 'لا يوجد اشتراك لهذا العضو' app/core.js
+          for u in *f153-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)?f153-//')"; [ "$u" = "f153-$n" ] || mv -f "$u" "f153-$n"; done
+          mv -f f153-package.json package.json; mv -f f153-main.js main.js; mv -f f153-index.html app/index.html; mv -f f153-core.js app/core.js; mv -f f153-core.test.js test/core.test.js; mv -f f153-photoscan-electron.js test/v150-electron.js; mv -f f153-roles-electron.js test/roles-electron.js; mv -f f153-ci-run.js test/ci-run.js; mv -f f153-reopen-electron.js test/reopen-electron.js; mv -f f153-tour-electron.js test/tour-electron.js; mv -f f153-home-electron.js test/home-electron.js; mv -f f153-scanner-electron.js test/scanner-electron.js
+          for u in *f161-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f161-//')"; [ "$u" = "f161-$n" ] || mv -f "$u" "f161-$n"; done
+          for u in *f162-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f162-//')"; [ "$u" = "f162-$n" ] || mv -f "$u" "f162-$n"; done; mv -f f162-icon.ico build/icon.ico; mv -f f162-auth.test.js test/auth.test.js; mv -f f162-realworld.test.js test/realworld.test.js
+          mv -f f161-package.json package.json; mv -f f161-auth.js auth.js; mv -f f161-main.js main.js; mv -f f161-preload.js preload.js; mv -f f161-frxlsx.js frxlsx.js; mv -f f161-index.html app/index.html; mv -f f161-login.html app/login.html; mv -f f161-core.js app/core.js
+          mv -f f161-core.test.js test/core.test.js; [ ! -f f161-auth.test.js ] || mv -f f161-auth.test.js test/auth.test.js; mv -f f161-frxlsx.test.js test/frxlsx.test.js; mv -f f161-fridge-electron.js test/fridge-electron.js; mv -f f161-fridge-clickall-electron.js test/fridge-clickall-electron.js; mv -f f161-fridge-products.xlsx.b64 test/fridge-products.xlsx.b64; mv -f f161-gymcashier-electron.js test/gymcashier-electron.js;mv -f f162-package.json package.json; mv -f f162-frxlsx.test.js test/frxlsx.test.js; mv -f f162-roles-electron.js test/roles-electron.js; mv -f f162-plans-electron.js test/plans-electron.js; mv -f f162-photoscan-electron.js test/v150-electron.js; mv -f f162-ui-electron.js test/ui-electron.js; mv -f f162-previews-electron.js test/previews-electron.js; mv -f f162-ci-run.js test/ci-run.js; mv -f f162-auth.js auth.js; mv -f f162-auth2.test.js test/auth.test.js; for u in *f163-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f163-//')"; [ "$u" = "f163-$n" ] || mv -f "$u" "f163-$n"; done; mv -f f163-store.js store.js; mv -f f163-diskfull.test.js test/f163-diskfull.test.js; for u in *f164-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f164-//')"; [ "$u" = "f164-$n" ] || mv -f "$u" "f164-$n"; done; mv -f f164-store.js store.js; mv -f f164-diag.test.js test/f164-diag.test.js; for u in *f165-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f165-//')"; [ "$u" = "f165-$n" ] || mv -f "$u" "f165-$n"; done; mv -f f165-store.js store.js; mv -f f165-core.js app/core.js; mv -f f165-scan.test.js test/f165-scan.test.js; for u in *f166-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f166-//')"; [ "$u" = "f166-$n" ] || mv -f "$u" "f166-$n"; done; mv -f f166-store.js store.js; mv -f f166-main.js main.js; mv -f f166-store.test.js test/f166-store.test.js; for u in *f167-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f167-//')"; [ "$u" = "f167-$n" ] || mv -f "$u" "f167-$n"; done; mv -f f167-core.js app/core.js; mv -f f167-layout.test.js test/f167-layout.test.js; for u in *f169-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f169-//')"; [ "$u" = "f169-$n" ] || mv -f "$u" "f169-$n"; done; mv -f f169-store.js store.js; mv -f f169-main.js main.js; mv -f f169-preload.js preload.js; mv -f f169-index.html app/index.html; mv -f f169-package.json package.json; mv -f f169-ci-run.js test/ci-run.js; mv -f f169-shiftarchive.test.js test/f169-shiftarchive.test.js; mv -f f169-archive-electron.js test/f169-archive-electron.js; mv -f f169-ui-electron.js test/ui-electron.js; mv -f f169-previews-electron.js test/previews-electron.js
+          grep -n '"version"' package.json; grep -c frSell app/core.js; grep -c frReprint main.js preload.js; grep -c 'الثلاجة' app/index.html app/login.html; ls test | wc -l
+          grep -n '"version"' package.json; grep -c 'delmem' app/index.html; grep -c reopenShift app/core.js app/index.html; ls test | wc -l
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Build the FINAL installer (once; every later step uses this exact file)
+        id: build
+        shell: pwsh
+        run: |
+          npx electron-builder --win nsis --x64 --publish never
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $s = Get-ChildItem dist\X-GYM-Setup-*.exe | Select-Object -First 1
+          $h = (Get-FileHash $s.FullName -Algorithm SHA256).Hash
+          Set-Content -NoNewline -Path final-sha.txt -Value $h
+          Write-Host "FINAL $($s.Name) $($s.Length) bytes SHA256=$h"
+      - name: Unit tests
+        id: unit
+        if: always() && steps.build.outcome == 'success'
+        run: node --test test/core.test.js test/store.test.js test/auth.test.js test/promo.test.js test/frxlsx.test.js test/realworld.test.js test/f163-diskfull.test.js test/f164-diag.test.js test/f165-scan.test.js test/f166-store.test.js test/f167-layout.test.js test/f169-shiftarchive.test.js
+      - name: Standalone load and stress tests (headless)
+        id: stress
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          bad=0
+          for t in stress stress-photos stress-wa fuzz-report money-audit; do echo "=== $t"; node test/$t.js > /tmp/$t.log 2>&1; rc=$?; tail -30 /tmp/$t.log; echo "EXIT[$t]=$rc"; [ $rc -eq 0 ] || bad=1; done
+          exit $bad
+      - name: Install old 1.4.0 build (needs npm install in old/)
+        id: oldbuild
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          cd old && npm install --no-audit --no-fund && npx electron-builder --win nsis --x64 --publish never && ls -la dist/*.exe
+      - name: Upgrade-in-place test (install 1.4.0 with data, install the FINAL 1.7.0 exe over it)
+        id: upg
+        if: always() && steps.build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $ws = $env:GITHUB_WORKSPACE; $old = Join-Path $ws 'old'; $fail = 0
+          function Ck($name, $ok) { if ($ok) { Write-Host "PASS $name" } else { Write-Host "FAIL $name"; $script:fail++ } }
+          $oldSetup = Get-ChildItem "$old\dist\X-GYM-Setup-*.exe" | Select-Object -First 1
+          $newSetup = Get-ChildItem "$ws\dist\X-GYM-Setup-*.exe" | Select-Object -First 1
+          Write-Host "OLD: $($oldSetup.Name) $($oldSetup.Length) bytes"; Get-FileHash $oldSetup.FullName -Algorithm SHA256 | Format-List
+          Write-Host "NEW: $($newSetup.Name) $($newSetup.Length) bytes"; Get-FileHash $newSetup.FullName -Algorithm SHA256 | Format-List
+          $built = (Get-Content "$ws\final-sha.txt").Trim(); $now = (Get-FileHash $newSetup.FullName -Algorithm SHA256).Hash
+          Ck "tested exe is the exact exe built once at the build step ($now)" ($built -eq $now)
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\X GYM\X GYM.exe'
+          Start-Process -FilePath $oldSetup.FullName -ArgumentList '/S' -Wait
+          Ck 'old 1.4.0 installed' (Test-Path $exe)
+          Write-Host ("OLD installed: exe FileVersion=" + (Get-Item $exe).VersionInfo.FileVersion + ' ; installed-apps entry=' + ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'X GYM*' }).DisplayVersion))
+          Set-Location $ws
+          $docs = [Environment]::GetFolderPath('MyDocuments'); $env:XGYM_DOCS = $docs; Write-Host "Documents = $docs"
+          node test/upgrade-test.js seed $old
+          Ck 'sample data seeded with the OLD version code' ($LASTEXITCODE -eq 0)
+          $env:XGYM_NO_WA_AUTOSTART = '1'
+          $p = Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 20
+          Ck 'old app runs and opens the sample data' (-not $p.HasExited)
+          Stop-Process -Name 'X GYM' -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 4
+          node test/upgrade-test.js snap $old "$ws\snap-old.json"
+          $authFiles = Get-ChildItem $env:APPDATA -Recurse -Filter auth.json -ErrorAction SilentlyContinue
+          Write-Host ("auth.json files: " + ($authFiles.FullName -join '; '))
+          $authPath = Join-Path $env:APPDATA 'xgym\auth.json'
+          $authJ = Get-Content $authPath -Raw | ConvertFrom-Json
+          $adminBefore = if ($authJ.users) { $authJ.users.admin.hash } else { $authJ.hash }
+          $bk = Get-ChildItem "$docs\X GYM Backups" -Filter *.db | Select-Object -First 1
+          Copy-Item $bk.FullName "$ws\old-backup.db"
+          # install 1.7.0 OVER the old one (same folder, no uninstall)
+          Start-Process -FilePath $newSetup.FullName -ArgumentList '/S' -Wait
+          Ck 'installed over the old version, exe present' (Test-Path $exe)
+          $ver = (Get-Item $exe).VersionInfo.FileVersion; Write-Host "Installed version after upgrade: $ver"
+          $reg = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'X GYM*' }
+          Write-Host ("Windows Apps list says: " + $reg.DisplayName + ' ' + $reg.DisplayVersion + ' | exe ProductVersion=' + (Get-Item $exe).VersionInfo.ProductVersion + ' ProductName=' + (Get-Item $exe).VersionInfo.ProductName)
+          Ck 'installed exe file version is 1.7.0' ($ver -like '1.7.0*')
+          Ck 'Windows installed-apps entry says 1.7.0' ($reg.DisplayVersion -eq '1.7.0')
+          $uninstallers = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue; Write-Host ("Installs found: " + ($uninstallers.FullName -join '; '))
+          Ck 'only one install folder exists (no side-by-side copy)' ((Get-ChildItem "$env:LOCALAPPDATA\Programs" -Directory | Where-Object { $_.Name -like '*GYM*' }).Count -eq 1)
+          Ck 'data folder untouched by the installer' (Test-Path "$docs\XGYM-Data\xgym.db")
+          $p = Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 20
+          Ck 'new 1.7.0 app launches over the old data and keeps running' (-not $p.HasExited)
+          $logs = Get-ChildItem $env:APPDATA, $docs -Recurse -Include *.log, *.txt -ErrorAction SilentlyContinue | Where-Object { (Select-String -Path $_.FullName -Pattern 'start v1\.7\.0' -Quiet -ErrorAction SilentlyContinue) }
+          Ck 'the running app reports itself as v1.7.0 in its own log' ($null -ne $logs)
+          Stop-Process -Name 'X GYM' -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 4
+          node test/upgrade-test.js snap $ws "$ws\snap-new.json"
+          node test/upgrade-test.js cmp "$ws\snap-old.json" "$ws\snap-new.json"
+          Ck 'members, subscriptions, payments, shifts, expenses, attendance, plans, settings, archived data all kept' ($LASTEXITCODE -eq 0)
+          $authJ2 = Get-Content $authPath -Raw | ConvertFrom-Json
+          $adminAfter = if ($authJ2.users) { $authJ2.users.admin.hash } else { $authJ2.hash }
+          Ck 'login accounts kept: the admin password survives the upgrade (same hash in the migrated auth.json)' ($adminBefore -and ($adminBefore -eq $adminAfter))
+          node test/upgrade-test.js backup-restore $ws "$ws\old-backup.db"
+          Ck 'backup made by 1.4.0 can be read and validated by 1.7.0' ($LASTEXITCODE -eq 0)
+          # second launch must also be clean
+          $p = Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 12
+          Ck 'second launch of 1.7.0 is clean' (-not $p.HasExited)
+          Stop-Process -Name 'X GYM' -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 4
+          node test/upgrade-test.js snap $ws "$ws\snap-new2.json"; node test/upgrade-test.js cmp "$ws\snap-old.json" "$ws\snap-new2.json"
+          Ck 'data still identical after second launch' ($LASTEXITCODE -eq 0)
+          Stop-Process -Name 'X GYM' -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
+          $un = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs\X GYM') -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          Ck 'uninstaller present in the install folder' ($null -ne $un)
+          if ($un) { Start-Process -FilePath $un.FullName -ArgumentList '/S' -Wait; Start-Sleep -Seconds 6 }
+          Ck 'silent uninstall removes the program files' (-not (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\X GYM\X GYM.exe')))
+          Ck 'silent uninstall KEEPS the user data folder (Documents\XGYM-Data)' (Test-Path "$docs\XGYM-Data\xgym.db")
+          Ck 'silent uninstall KEEPS the backups folder' (Test-Path "$docs\X GYM Backups")
+          Write-Host "UPGRADE RESULT: fail=$fail"
+          if ($fail -gt 0) { exit 1 }
+      - name: Installer checksum
+        id: sum
+        if: always() && steps.build.outcome == 'success'
+        shell: pwsh
+        run: |
+          $s = Get-ChildItem dist\X-GYM-Setup-*.exe | Select-Object -First 1
+          Write-Host "FINAL $($s.Name) $($s.Length) bytes"; Get-FileHash $s.FullName -Algorithm SHA256 | Format-List
+          Write-Host ("same as build step: " + ((Get-FileHash $s.FullName -Algorithm SHA256).Hash -eq (Get-Content final-sha.txt).Trim()))
+      - name: Publish the FINAL installer as 20 MB parts on a new branch of this private repo (additive only)
+        id: pub
+        if: always() && steps.build.outcome == 'success' && steps.upg.outcome == 'success'
+        shell: bash
+        run: |
+          set -e
+          exe=$(basename dist/X-GYM-Setup-*.exe)
+          mkdir -p /tmp/pub/parts && cp "dist/$exe" "/tmp/pub/$exe"
+          cd /tmp/pub && split -b 20000000 -d -a 2 "$exe" "parts/$exe.part"
+          sha256sum "$exe" > parts/SHA256.txt; ls -la parts; cat parts/SHA256.txt; stat -c '%s bytes' "$exe"
+          rm "$exe"
+          git init -q . && git config user.name ci && git config user.email ci@example.invalid
+          git add parts && git commit -q -m "$exe FINAL installer parts (run ${{ github.run_id }})"
+          git push -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/xgym-final-parts-${{ github.run_id }}
+          echo "pushed branch xgym-final-parts-${{ github.run_id }}"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.build.outcome == 'success'
+        with:
+          name: X-GYM-Setup-final
+          path: dist/X-GYM-Setup-*.exe
+      - name: Diagnostic patches for tests (CI only)
+        shell: bash
+        run: |
+          node - <<'JS'
+          const fs = require('fs');
+          function sub(file, a, b) { let s = fs.readFileSync(file, 'utf8'); if (!s.includes(a)) { console.log('PATCH MISS ' + file + ': ' + a.slice(0, 50)); return; } fs.writeFileSync(file, s.replace(a, () => b)); console.log('patched ' + file); }
+          sub('test/wa-electron.js', "ck('status says image copied and WhatsApp opened (test mode)',", "fs.appendFileSync(path.join(DIR, 'diag.txt'), 'WA_FOCUS hasFocus=' + (await run('document.hasFocus()')) + ' log=' + (()=>{try{return fs.readFileSync(path.join(DIR,'ud','logs','xgym.log'),'utf8').split('\\n').filter(l=>/clipboard/.test(l)).slice(-3).join(' // ')}catch(e){return 'nolog '+e.message}})() + '\\n'); fs.appendFileSync(path.join(DIR, 'diag.txt'), 'WA_STATUS ' + st + '\\n'); ck('status says image copied and WhatsApp opened (test mode)',");
+          sub('test/previews-electron.js', "+/Pages:\\s+(\\d+)/.exec(require('child_process').execSync('pdfinfo ' + path.join(DIR, 'report.pdf')).toString())[1]", "(require('fs').readFileSync(path.join(DIR, 'report.pdf'), 'latin1').match(/\\/Type\\s*\\/Page[^s]/g) || []).length");
+          sub('test/ci-run.js', "const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'xg-'));", "const dir = f === 'ui-electron.js' ? path.join(os.tmpdir(), 'xg-ui') : fs.mkdtempSync(path.join(os.tmpdir(), 'xg-')); fs.mkdirSync(dir, { recursive: true });");
+          sub('test/ci-run.js', "rows.push(`${status.padEnd(9)}", "try { console.log('DIAG[' + f + '] ' + fs.readFileSync(path.join(dir, 'diag.txt'), 'utf8')); rows.push('DIAG[' + f + '] ' + fs.readFileSync(path.join(dir, 'diag.txt'), 'utf8').trim()); } catch (e) {} rows.push(`${status.padEnd(9)}");
+          JS
+      - name: Electron suites on Windows (all suites incl. photo, scan screen, archive click path)
+        id: suites
+        if: always() && steps.build.outcome == 'success'
+        run: node test/ci-run.js
+      - name: Screen fit check on the Windows runner screen (manager and cashier)
+        id: screen
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          bad=0
+          for r in manager cashier; do rm -rf /tmp/sc-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/sc-$r npx electron test/screen-electron.js > /tmp/sc-$r.log 2>&1 || true
+          echo "=== $r"; cat /tmp/sc-$r/screen-result.txt || tail -30 /tmp/sc-$r.log; grep -q FAIL /tmp/sc-$r/screen-result.txt && bad=1; done; exit $bad
+      - name: Keep v150 screenshots
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          Get-ChildItem $env:TEMP -Recurse -Include scan-*.png,archive-*.png,members-photo-*.png -ErrorAction SilentlyContinue | ForEach-Object { Copy-Item $_.FullName ("shots\" + $_.Directory.Name + "-" + $_.Name) }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-screenshots
+          path: shots/*.png
+      - name: Fridge suites - real clicks, manager and F1 cashier
+        id: fridge
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          bad=0
+          for r in manager fridge; do rm -rf /tmp/fr-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/fr-$r timeout 300 npx electron --no-sandbox test/fridge-electron.js > /tmp/fr-$r.log 2>&1 || true
+          echo "=== $r"; cat /tmp/fr-$r/fridge-result.txt || tail -30 /tmp/fr-$r.log; grep -q FAIL /tmp/fr-$r/fridge-result.txt && bad=1; done; exit $bad
+      - name: Fridge click-all (every fridge screen, button and field; manager and F1)
+        id: frclick
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          bad=0
+          for r in manager fridge; do rm -rf /tmp/frc-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/frc-$r timeout 300 npx electron --no-sandbox test/fridge-clickall-electron.js > /tmp/frc-$r.log 2>&1 || true
+          echo "=== $r"; cat /tmp/frc-$r/clickallfr-result.txt || tail -30 /tmp/frc-$r.log; grep -q FAIL /tmp/frc-$r/clickallfr-result.txt && bad=1; done; exit $bad
+      - name: Gym cashier corrections on Windows (S3 refund/stop with mandatory reason + audit)
+        id: gymcash
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          rm -rf /tmp/gc; XGYM_TEST_DIR=/tmp/gc timeout 300 npx electron --no-sandbox test/gymcashier-electron.js > /tmp/gc.log 2>&1 || true
+          echo "=== gymcashier"; cat /tmp/gc/gymcashier-result.txt || tail -30 /tmp/gc.log; ! grep -q FAIL /tmp/gc/gymcashier-result.txt
+      - name: Verdict (red if ANY step above failed)
+        if: always()
+        shell: bash
+        run: |
+          echo "build=${{ steps.build.outcome }} unit=${{ steps.unit.outcome }} stress=${{ steps.stress.outcome }} upgrade=${{ steps.upg.outcome }} publish=${{ steps.pub.outcome }} suites=${{ steps.suites.outcome }} screen=${{ steps.screen.outcome }} fridge=${{ steps.fridge.outcome }} frclick=${{ steps.frclick.outcome }} gymcash=${{ steps.gymcash.outcome }}"
+          [ "${{ steps.build.outcome }}${{ steps.unit.outcome }}${{ steps.stress.outcome }}${{ steps.upg.outcome }}${{ steps.pub.outcome }}${{ steps.suites.outcome }}${{ steps.screen.outcome }}${{ steps.fridge.outcome }}${{ steps.frclick.outcome }} gymcash=${{ steps.gymcash.outcome }}" = "successsuccesssuccesssuccesssuccesssuccesssuccesssuccesssuccesssuccess" ]
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack uploaded CI file set
+        shell: bash
+        run: unzip -o '*-xgym-ci-upload-set.zip'
+      - name: Layout (same as Windows job)
+        shell: bash
+        run: |
+          mv -f 1-core.js core.js; mv -f 2-index.html index.html; mv -f 3-package.json package.json; mv -f 4-core.test.js core.test.js
+          mkdir -p app test
+          for f in core.js font.css index.html login.html THIRD-PARTY-LICENSES.txt; do mv "$f" app/; done
+          cp LICENSE-X-GYM.txt app/
+          for f in auth-electron.js auth.test.js cairo-time.js ci-run.js clickall-electron.js core.test.js fakewa.js fresh-cashier-electron.js fuzz-report.js money-audit.js plans-electron.js powerloss.js previews-electron.js promo.test.js qr-decode-tool.py qr-decode.js qr-electron.js reports-electron.js roles-electron.js scanner-electron.js shots-electron.js store.test.js stress-wa.js stress.js ui-electron.js wa-electron.js wadirect-electron.js walink.test.js; do mv "$f" test/; done
+          for u in *v150-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)?v150-//')"; [ "$u" = "v150-$n" ] || mv -f "$u" "v150-$n"; done
+          mv -f v150-core.js app/core.js; mv -f v150-index.html app/index.html; mv -f v150-main.js main.js; mv -f v150-package.json package.json
+          mv -f v150-core.test.js test/core.test.js; mv -f v150-v150-electron.js test/v150-electron.js 2>/dev/null || mv -f v150-electron.js test/v150-electron.js
+          mv -f v150-stress-photos.js test/stress-photos.js; mv -f v150-upgrade-test.js test/upgrade-test.js; mv -f v150-clickall-electron.js test/clickall-electron.js; mv -f v150-ci-run.js test/ci-run.js
+          grep -n '"version"' package.json; grep -c validPhoto app/core.js app/index.html; ls v150-* 2>/dev/null || true
+      - name: Final overlay (f150 files win over everything else)
+        shell: bash
+        run: |
+          for u in *f150-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)?f150-//')"; [ "$u" = "f150-$n" ] || mv -f "$u" "f150-$n"; done
+          mkdir -p build
+          mv -f f150-package.json package.json; mv -f f150-core.js app/core.js; mv -f f150-ui-electron.js test/ui-electron.js; mv -f f150-photoscan-electron.js test/v150-electron.js
+          mv -f f150-screen-electron.js test/screen-electron.js; mv -f f150-previews-electron.js test/previews-electron.js; mv -f f150-afterpack.js afterpack.js; mv -f f150-icon.ico build/icon.ico
+          grep -n '"version"\|afterPack\|rcedit' package.json; ls -la build afterpack.js; grep -c 'لا يوجد اشتراك لهذا العضو' app/core.js
+          for u in *f153-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)?f153-//')"; [ "$u" = "f153-$n" ] || mv -f "$u" "f153-$n"; done
+          mv -f f153-package.json package.json; mv -f f153-main.js main.js; mv -f f153-index.html app/index.html; mv -f f153-core.js app/core.js; mv -f f153-core.test.js test/core.test.js; mv -f f153-photoscan-electron.js test/v150-electron.js; mv -f f153-roles-electron.js test/roles-electron.js; mv -f f153-ci-run.js test/ci-run.js; mv -f f153-reopen-electron.js test/reopen-electron.js; mv -f f153-tour-electron.js test/tour-electron.js; mv -f f153-home-electron.js test/home-electron.js; mv -f f153-scanner-electron.js test/scanner-electron.js
+          for u in *f161-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f161-//')"; [ "$u" = "f161-$n" ] || mv -f "$u" "f161-$n"; done
+          for u in *f162-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f162-//')"; [ "$u" = "f162-$n" ] || mv -f "$u" "f162-$n"; done; mv -f f162-icon.ico build/icon.ico; mv -f f162-auth.test.js test/auth.test.js; mv -f f162-realworld.test.js test/realworld.test.js
+          mv -f f161-package.json package.json; mv -f f161-auth.js auth.js; mv -f f161-main.js main.js; mv -f f161-preload.js preload.js; mv -f f161-frxlsx.js frxlsx.js; mv -f f161-index.html app/index.html; mv -f f161-login.html app/login.html; mv -f f161-core.js app/core.js
+          mv -f f161-core.test.js test/core.test.js; [ ! -f f161-auth.test.js ] || mv -f f161-auth.test.js test/auth.test.js; mv -f f161-frxlsx.test.js test/frxlsx.test.js; mv -f f161-fridge-electron.js test/fridge-electron.js; mv -f f161-fridge-clickall-electron.js test/fridge-clickall-electron.js; mv -f f161-fridge-products.xlsx.b64 test/fridge-products.xlsx.b64; mv -f f161-gymcashier-electron.js test/gymcashier-electron.js;mv -f f162-package.json package.json; mv -f f162-frxlsx.test.js test/frxlsx.test.js; mv -f f162-roles-electron.js test/roles-electron.js; mv -f f162-plans-electron.js test/plans-electron.js; mv -f f162-photoscan-electron.js test/v150-electron.js; mv -f f162-ui-electron.js test/ui-electron.js; mv -f f162-previews-electron.js test/previews-electron.js; mv -f f162-ci-run.js test/ci-run.js; mv -f f162-auth.js auth.js; mv -f f162-auth2.test.js test/auth.test.js; for u in *f163-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f163-//')"; [ "$u" = "f163-$n" ] || mv -f "$u" "f163-$n"; done; mv -f f163-store.js store.js; mv -f f163-diskfull.test.js test/f163-diskfull.test.js; for u in *f164-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f164-//')"; [ "$u" = "f164-$n" ] || mv -f "$u" "f164-$n"; done; mv -f f164-store.js store.js; mv -f f164-diag.test.js test/f164-diag.test.js; for u in *f165-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f165-//')"; [ "$u" = "f165-$n" ] || mv -f "$u" "f165-$n"; done; mv -f f165-store.js store.js; mv -f f165-core.js app/core.js; mv -f f165-scan.test.js test/f165-scan.test.js; for u in *f166-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f166-//')"; [ "$u" = "f166-$n" ] || mv -f "$u" "f166-$n"; done; mv -f f166-store.js store.js; mv -f f166-main.js main.js; mv -f f166-store.test.js test/f166-store.test.js; for u in *f167-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f167-//')"; [ "$u" = "f167-$n" ] || mv -f "$u" "f167-$n"; done; mv -f f167-core.js app/core.js; mv -f f167-layout.test.js test/f167-layout.test.js; for u in *f169-*; do [ -f "$u" ] || continue; n="$(echo "$u" | sed -E 's/^([0-9]+-)+f169-//')"; [ "$u" = "f169-$n" ] || mv -f "$u" "f169-$n"; done; mv -f f169-store.js store.js; mv -f f169-main.js main.js; mv -f f169-preload.js preload.js; mv -f f169-index.html app/index.html; mv -f f169-package.json package.json; mv -f f169-ci-run.js test/ci-run.js; mv -f f169-shiftarchive.test.js test/f169-shiftarchive.test.js; mv -f f169-archive-electron.js test/f169-archive-electron.js; mv -f f169-ui-electron.js test/ui-electron.js; mv -f f169-previews-electron.js test/previews-electron.js
+          grep -n '"version"' package.json; grep -c frSell app/core.js; grep -c frReprint main.js preload.js; grep -c 'الثلاجة' app/index.html app/login.html; ls test | wc -l
+          grep -n '"version"' package.json; grep -c 'delmem' app/index.html; grep -c reopenShift app/core.js app/index.html; ls test | wc -l
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: node --test test/core.test.js test/store.test.js test/auth.test.js test/promo.test.js test/frxlsx.test.js test/realworld.test.js test/f163-diskfull.test.js test/f164-diag.test.js test/f165-scan.test.js test/f166-store.test.js test/f167-layout.test.js test/f169-shiftarchive.test.js
+      - name: Photo, scan screen and archive click path (real Electron under Xvfb 1366x768)
+        if: always()
+        shell: bash
+        run: |
+          bad=0
+          for r in manager cashier; do
+            rm -rf /tmp/v150-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/v150-$r timeout 300 xvfb-run -a -s "-screen 0 1366x768x24" npx electron --no-sandbox test/v150-electron.js > /tmp/v150-$r.log 2>&1 || true
+            echo "=== $r"; cat /tmp/v150-$r/v150-result.txt || tail -30 /tmp/v150-$r.log; grep -q FAIL /tmp/v150-$r/v150-result.txt && bad=1
+          done; exit $bad
+      - name: 1366x768 virtual screen fit check (window and every button reachable)
+        if: always()
+        shell: bash
+        run: |
+          bad=0
+          for r in manager cashier; do
+            rm -rf /tmp/sc-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/sc-$r timeout 300 xvfb-run -a -s "-screen 0 1366x768x24" npx electron --no-sandbox test/screen-electron.js > /tmp/sc-$r.log 2>&1 || true
+            echo "=== $r"; cat /tmp/sc-$r/screen-result.txt || tail -30 /tmp/sc-$r.log; grep -q FAIL /tmp/sc-$r/screen-result.txt && bad=1
+          done; exit $bad
+      - name: Fridge suites - real clicks, manager and F1 cashier, Xvfb
+        if: always()
+        shell: bash
+        run: |
+          bad=0
+          for r in manager fridge; do
+            rm -rf /tmp/fr-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/fr-$r timeout 300 xvfb-run -a -s "-screen 0 1366x768x24" npx electron --no-sandbox test/fridge-electron.js > /tmp/fr-$r.log 2>&1 || true
+            echo "=== $r"; cat /tmp/fr-$r/fridge-result.txt || tail -30 /tmp/fr-$r.log; grep -q FAIL /tmp/fr-$r/fridge-result.txt && bad=1
+          done; exit $bad
+      - name: Fridge click-all (Xvfb 1366x768)
+        if: always()
+        shell: bash
+        run: |
+          bad=0
+          for r in manager fridge; do
+            rm -rf /tmp/frc-$r; XGYM_ROLE=$r XGYM_TEST_DIR=/tmp/frc-$r timeout 300 xvfb-run -a -s "-screen 0 1366x768x24" npx electron --no-sandbox test/fridge-clickall-electron.js > /tmp/frc-$r.log 2>&1 || true
+            echo "=== $r"; cat /tmp/frc-$r/clickallfr-result.txt || tail -30 /tmp/frc-$r.log; grep -q FAIL /tmp/frc-$r/clickallfr-result.txt && bad=1
+          done; exit $bad
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-linux-screenshots
+          path: /tmp/v150-manager/*.png
