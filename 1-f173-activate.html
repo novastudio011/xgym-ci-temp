@@ -1,0 +1,30 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>X GYM - التفعيل</title>
+<link rel="stylesheet" href="font.css"><style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Cairo',sans-serif;color:#e8eef8}
+body{background:radial-gradient(ellipse 70% 80% at 50% 40%,#0f2a5c 0%,#071228 55%,#02050d 100%);display:flex;align-items:center;justify-content:center}
+.panel{width:min(560px,94vw);padding:28px 32px;border-radius:22px;background:linear-gradient(160deg,rgba(18,34,70,.9),rgba(6,12,28,.94));border:1px solid rgba(130,180,255,.28)}
+h1{font-size:22px;margin-bottom:6px}.sub{color:#9fb4d8;font-size:14px;margin-bottom:16px}
+.dev{direction:ltr;text-align:center;font-size:26px;letter-spacing:2px;padding:10px;border-radius:12px;background:#0a1a3a;border:1px dashed #4a78c8;margin:8px 0 14px;user-select:all}
+textarea{width:100%;height:96px;border-radius:12px;border:1px solid #3a5a9a;background:#08142c;color:#fff;padding:10px;direction:ltr;font-size:13px}
+button{margin-top:12px;width:100%;padding:12px;border:0;border-radius:12px;background:#2f7bff;color:#fff;font-size:16px;font-family:inherit;cursor:pointer}
+.err{color:#ff8a8a;min-height:22px;margin-top:8px;font-size:14px}.ok{color:#7dffb0}
+a.l{color:#8fb8ff;cursor:pointer;font-size:13px;display:inline-block;margin-top:10px}
+#rv{display:none}
+</style></head><body><div class="panel" id="p">
+<h1>تفعيل X GYM</h1><div class="sub" id="sub">ابعت كود الجهاز ده لوكالة السعودي للبرمجيات، وهيرجعلك كود التفعيل.</div>
+<div>كود الجهاز</div><div class="dev" id="dev">....</div>
+<label for="tok">كود التفعيل</label><textarea id="tok" spellcheck="false" autocomplete="off"></textarea>
+<button id="go" type="button">تفعيل</button><div class="err" id="err"></div>
+<a class="l" id="rvl">عندي كود إلغاء</a>
+<div id="rv"><label for="rtok">كود الإلغاء</label><textarea id="rtok" spellcheck="false"></textarea><button id="rgo" type="button">تطبيق كود الإلغاء</button></div>
+</div><script>
+const $=id=>document.getElementById(id);
+window.xg.actView().then(v=>{$('dev').textContent=v.device;if(v.message)$('err').textContent=v.message}).catch(()=>{});
+$('go').onclick=async()=>{const e=$('err');e.className='err';e.textContent='';const t=$('tok').value.trim();if(!t){e.textContent='ألصق كود التفعيل.';return}
+ try{const r=await window.xg.actApply(t);if(r&&r.ok){e.className='err ok';e.textContent='تم التفعيل.'}else e.textContent=(r&&r.error)||'كود غير صحيح.'}catch(x){e.textContent='تعذر التفعيل.'}};
+$('rvl').onclick=()=>{$('rv').style.display='block'};
+$('rgo').onclick=async()=>{const e=$('err');e.className='err';try{const r=await window.xg.actRevoke($('rtok').value.trim());e.textContent=r&&r.ok?'تم تطبيق كود الإلغاء.':((r&&r.error)||'كود غير صحيح.');if(r&&r.ok)e.className='err ok'}catch(x){e.textContent='تعذر التطبيق.'}};
+</script></body></html>
