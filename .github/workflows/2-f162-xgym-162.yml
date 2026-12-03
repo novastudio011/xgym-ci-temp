@@ -364,7 +364,7 @@ jobs:
             grep -q '^DONE' /tmp/dt-$r/f171-devtools-result.txt || bad=1
           done; exit $bad
       - name: Activation lock (manager lifecycle; cashier and F1 see nothing; Xvfb)
-        if: always() && steps.build.outcome == 'success'
+        if: always()
         shell: bash
         run: |
           bad=0
