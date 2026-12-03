@@ -1,0 +1,67 @@
+{
+  "name": "xgym",
+  "version": "1.6.0",
+  "description": "X GYM management system",
+  "main": "main.js",
+  "author": "X GYM",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64",
+    "test": "node --test test/core.test.js test/store.test.js test/auth.test.js"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "rcedit": "4.0.1"
+  },
+  "build": {
+    "appId": "com.xgym.desktop",
+    "productName": "X GYM",
+    "copyright": "© 2026 وكالة السعودي للبرمجيات، إحدى علامات NOVA STUDIO، متخصصة في تصميم الأنظمة. © 2026 جميع الحقوق محفوظة للسعودي",
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "auth.js",
+      "wa.js",
+      "frxlsx.js",
+      "app/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico"
+    },
+    "directories": {
+      "output": "dist"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "X GYM",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "X-GYM-Setup-${version}.${ext}",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
+    },
+    "afterPack": "afterpack.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc14"
+  }
+}
