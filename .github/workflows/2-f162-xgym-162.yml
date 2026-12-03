@@ -127,7 +127,7 @@ jobs:
           Ck 'data folder untouched by the installer' (Test-Path "$docs\XGYM-Data\xgym.db")
           $p = Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 20
           Ck 'new 1.7.1 app launches over the old data and keeps running' (-not $p.HasExited)
-          $logs = Get-ChildItem $env:APPDATA, $docs -Recurse -Include *.log, *.txt -ErrorAction SilentlyContinue | Where-Object { (Select-String -Path $_.FullName -Pattern 'start v1\.7\.0' -Quiet -ErrorAction SilentlyContinue) }
+          $logs = Get-ChildItem $env:APPDATA, $docs -Recurse -Include *.log, *.txt -ErrorAction SilentlyContinue | Where-Object { (Select-String -Path $_.FullName -Pattern 'start v1\.7\.1' -Quiet -ErrorAction SilentlyContinue) }
           Ck 'the running app reports itself as v1.7.1 in its own log' ($null -ne $logs)
           Stop-Process -Name 'X GYM' -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 4
           node test/upgrade-test.js snap $ws "$ws\snap-new.json"
