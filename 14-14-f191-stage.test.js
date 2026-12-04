@@ -1,0 +1,11 @@
+// stage(): refuses same folder, folder inside folder (either way) and differing-case paths on Windows; a good stage copies and swaps
+const test = require('node:test'); const assert = require('node:assert'); const fs = require('fs'); const os = require('os'); const path = require('path');
+const U = require('../update.js');
+const mk = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'stg-')); const base = path.join(d, 'app'); fs.mkdirSync(path.join(base, 'sub'), { recursive: true }); fs.writeFileSync(path.join(base, 'main.js'), '//m'); fs.writeFileSync(path.join(base, 'sub', 'a.txt'), 'a'); return { d, base }; };
+const v = { files: { 'x.js': Buffer.from('1') } };
+test('same folder refused, nothing deleted', () => { const { base } = mk(); assert.throws(() => U.stage(base, base, v), /unsafe/); assert.ok(fs.existsSync(path.join(base, 'main.js'))); });
+test('dest inside base refused', () => { const { base } = mk(); assert.throws(() => U.stage(base, path.join(base, 'sub', 'v2'), v), /unsafe/); assert.ok(fs.existsSync(path.join(base, 'sub', 'a.txt'))); });
+test('base inside dest refused (the parent folder is never swapped away)', () => { const { d, base } = mk(); assert.throws(() => U.stage(base, d, v), /unsafe/); assert.ok(fs.existsSync(path.join(base, 'main.js'))); assert.ok(!fs.existsSync(d + '.old')); });
+test('dest sibling named like base prefix is allowed (appx vs app)', () => { const { d, base } = mk(); const r = U.stage(base, path.join(d, 'appx'), v); assert.ok(r.ok); assert.ok(fs.existsSync(path.join(d, 'appx', 'x.js'))); assert.ok(fs.existsSync(path.join(base, 'main.js'))); });
+test('good stage leaves the base untouched and replaces an older staged copy atomically', () => { const { d, base } = mk(); const dest = path.join(d, 'upd', 'v2'); U.stage(base, dest, v); U.stage(base, dest, { files: { 'x.js': Buffer.from('2') } }); assert.equal(fs.readFileSync(path.join(dest, 'x.js'), 'utf8'), '2'); assert.ok(!fs.existsSync(dest + '.old') && !fs.existsSync(dest + '.tmp')); assert.ok(fs.existsSync(path.join(base, 'main.js'))); });
+test('case-insensitive compare on Windows only', () => { const { base } = mk(); if (process.platform === 'win32') assert.throws(() => U.stage(base, base.toUpperCase(), v), /unsafe/); else assert.ok(true); });
