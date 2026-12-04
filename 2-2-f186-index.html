@@ -28,7 +28,7 @@ label{display:block;font-size:13px;color:var(--mt);margin:10px 0 4px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
 .btn{background:var(--rd);color:#fff;border:none;border-radius:8px;padding:11px 18px;font:inherit;font-weight:700;margin-top:12px;cursor:pointer}
 .btn2{background:none;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:14px}@media(max-width:700px){table{display:block;overflow-x:auto;white-space:nowrap}}
+table{width:100%;border-collapse:collapse;font-size:14px}@media screen and (max-width:700px){table{display:block;overflow-x:auto;white-space:nowrap}}
 th,td{padding:9px 6px;border-bottom:1px solid var(--ln);text-align:right}
 th{color:var(--mt);font-weight:400}
 .hl{cursor:pointer;border-color:#444}.hl:hover{border-color:#FF6B72}.tour{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:20px}.tour .tc{background:#141416;border:1px solid #2a2a2e;border-radius:14px;max-width:560px;width:100%;padding:22px;text-align:right}.tour h3{margin:0 0 10px;font-size:20px}.tour p{margin:0 0 16px;line-height:1.9;font-size:16px}.tour .tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tour .tn{color:var(--mt);font-size:13px;margin-inline-start:auto}.bad{color:#FF6B72}.ok{color:#7BD88F}.mt{color:var(--mt);font-size:13px}
@@ -153,6 +153,14 @@ footer{border-top:1px solid #2A2B30}
 
 /* f186: home KPI row fits 1366x768, dark number spinners */
 .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.kpi b{font-size:26px}input[type=number]{color-scheme:dark}
+
+/* f187: receipt/print must never use the narrow-screen table rules or the dark UI skin */
+#rcpt table,.rpv table{display:table!important;overflow:visible!important;white-space:normal!important;width:100%!important;table-layout:fixed}
+#rcpt,.rpv{overflow:visible!important}
+#rcpt td,#rcpt th,.rpv td,.rpv th{white-space:normal!important;overflow-wrap:anywhere;min-width:0}
+#rcpt .rtot td,.rpv .rtot td{background:#fff!important;color:#000!important;font-size:1.15em!important;font-weight:700!important}
+#rcpt td:first-child{width:42%}
+@media print{#rcpt::-webkit-scrollbar,#rcpt *::-webkit-scrollbar{display:none}}
 </style>
 </head>
 <body>

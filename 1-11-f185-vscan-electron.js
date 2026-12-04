@@ -29,8 +29,9 @@ const ck = (n, ok) => { out.push((ok ? 'PASS ' : 'FAIL ') + '[' + ROLE + '] ' + 
 async function main() {
   const w = BrowserWindow.getAllWindows()[0]; const wc = w.webContents; w.setSize(1366, 768); w.show(); w.focus(); const run = (cd) => wc.executeJavaScript(cd, true); const page = () => wc.getURL().split('/').pop();
   const waitPage = async (p) => { for (let i = 0; i < 80; i++) { if (page() === p) { await wait(900); return true; } await wait(100); } return false; };
-  const shot = async (n) => { fs.writeFileSync(path.join(DIR, n + '.png'), (await wc.capturePage()).toPNG()); };
-  const px = async (x, y) => { const img = await wc.capturePage({ x, y, width: 1, height: 1 }); const b = img.toBitmap(); return [b[2], b[1], b[0]]; };
+  const cap = async (o) => { let le; for (let i = 0; i < 4; i++) { try { return await (o ? wc.capturePage(o) : wc.capturePage()); } catch (e) { le = e; await wait(600); } } throw le; }; // harness hardening f186: Xvfb GPU capture can throw UnknownVizError once; retry, a persistent error still fails
+  const shot = async (n) => { fs.writeFileSync(path.join(DIR, n + '.png'), (await cap()).toPNG()); };
+  const px = async (x, y) => { const img = await cap({ x, y, width: 1, height: 1 }); const b = img.toBitmap(); return [b[2], b[1], b[0]]; };
   const click = async (sel) => { const r = await run(`(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [Math.round(r.left+r.width/2),Math.round(r.top+r.height/2)]})()`); if (!r) return false; for (const t of ['mouseMove', 'mouseDown', 'mouseUp']) wc.sendInputEvent({ type: t, x: r[0], y: r[1], button: 'left', clickCount: 1 }); await wait(500); return true; };
   const setFile = async (sel, file) => { wc.debugger.attach('1.3'); const d = await wc.debugger.sendCommand('DOM.getDocument', { depth: -1 }); const q = await wc.debugger.sendCommand('DOM.querySelector', { nodeId: d.root.nodeId, selector: sel }); await wc.debugger.sendCommand('DOM.setFileInputFiles', { nodeId: q.nodeId, files: [path.join(FILES, file)] }); wc.debugger.detach(); await wait(1200); };
   try {
