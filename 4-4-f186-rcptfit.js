@@ -5,7 +5,7 @@ const PAPER = process.env.PAPER || 'p80', WW = +(process.env.WW || 302);
 const out = []; const rec = (ok, m, x) => out.push((ok ? 'PASS ' : 'FAIL ') + m + (x ? ' ' + JSON.stringify(x) : ''));
 app.whenReady().then(async () => {
   try {
-    const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');
+    const html = fs.readFileSync([path.join(__dirname,'app','index.html'),path.join(__dirname,'..','app','index.html')].find(p=>fs.existsSync(p)), 'utf8');
     const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
     const rows = [['رقم الإيصال', '0000001'], ['التاريخ والوقت', '04/12/2026 20:43'], ['الكاشير', 'المدير العام'], ['العضو', 'هدى سد'], ['رقم العضوية', '1001'], ['الهاتف', '01099998888'], ['الباقة', 'شهري 30 يوم'], ['من', '04/12/2026'], ['إلى', '02/01/2027'], ['السعر', '400 ج.م'], ['الخصم (عرض الافتتاح)', '50 ج.م']];
     const body = '<div class="rlogo">X <b>GYM</b></div><div class="rc1">نظام الإدارة الداخلي · جاردينيا جمصة</div><div id="rcpt" class="'+PAPER+'" style="display:block"><table>' + rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('') + '<tr class="rtot"><td>الإجمالي</td><td>350 ج.م</td></tr><tr><td>دفعة (نقدي) 04/12/2026</td><td>350 ج.م</td></tr><tr><td>صافي المدفوع</td><td>350 ج.م</td></tr><tr><td>المتبقي</td><td>0 ج.م</td></tr></table><div class="rc1" style="margin:8px auto 2px;width:90px;height:90px;background:#000"></div><div class="rc1" style="font-size:.8em;direction:ltr">XG1001-QX7JTPEYCE</div><div class="rc1" style="font-size:.8em;margin-top:6px">كود QR ده لدخول الجيم خلال فترة الاشتراك<br>إيصال داخلي، ليس فاتورة ضريبية<br>شكرًا لزيارتكم</div></div>';
