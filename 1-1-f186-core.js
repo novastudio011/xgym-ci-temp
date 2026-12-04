@@ -13,7 +13,7 @@
   const PAPERS = ['80', 'a5', 'a4'];
   const MAXAMT = 1000000;
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const DEFAULT_GYM_PHONE = '01055501234';
+  const DEFAULT_GYM_PHONE = '01043996612';
   const CARD_RE = /^XM\d{1,9}-[A-Z0-9]{12}$/; // member card code: random 12 chars (60 bits), unique per member, NOT the member number
   // An Arabic keyboard layout (KBDA1) turns a scanned English code into Arabic characters: Windows
   // translates the scanner's physical key presses through the active layout, so "XM1005-..." arrives
