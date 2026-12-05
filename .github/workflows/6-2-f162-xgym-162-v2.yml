@@ -10,7 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack uploaded CI file set
         shell: bash
-        run: unzip -o "$(ls -t *-xgym-ci-upload-set.zip | head -1)"
+        run: for z in $(ls *-xgym-ci-upload-set.zip 2>/dev/null | sort); do echo "unpacking $z"; unzip -o "$z"; done
       - name: Copy the 1.4.0 tree (repo root files are the 1.4.0 source) into old/
         shell: bash
         run: |
@@ -315,7 +315,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack uploaded CI file set
         shell: bash
-        run: unzip -o "$(ls -t *-xgym-ci-upload-set.zip | head -1)"
+        run: for z in $(ls *-xgym-ci-upload-set.zip 2>/dev/null | sort); do echo "unpacking $z"; unzip -o "$z"; done
       - name: Layout (same as Windows job)
         shell: bash
         run: |
