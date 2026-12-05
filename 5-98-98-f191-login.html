@@ -1,0 +1,89 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>X GYM - تسجيل الدخول</title>
+<link rel="stylesheet" href="font.css"><style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:'Cairo',sans-serif;color:#e8eef8}
+body{background:radial-gradient(ellipse 70% 80% at 50% 35%,#1a0c0e 0%,#0b0b0c 55%,#050505 100%);display:flex;align-items:center;justify-content:center;position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,#000 20%,transparent 75%);animation:drift 40s linear infinite}
+@keyframes drift{to{background-position:60px 60px}}
+.glow{position:absolute;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,rgba(215,38,46,.20),transparent 65%);top:50%;left:50%;transform:translate(-50%,-55%);animation:pulse 7s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.6;transform:translate(-50%,-55%) scale(1.08)}}
+.panel{position:relative;width:min(460px,92vw);padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+
+@keyframes float{50%{transform:translateY(-4px)}}
+.agency{font-size:14px;font-weight:600;color:#aeb4bd;line-height:1.5}
+.line{width:150px;height:2px;margin:8px auto 14px;background:linear-gradient(90deg,transparent,#D7262E,#c9d6e8,#D7262E,transparent);background-size:200% 100%;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+h1{font-size:28px;font-weight:700;color:#fff}
+.sub{font-size:14.5px;color:#9fb2cc;margin:2px 0 18px}
+label{display:block;text-align:right;font-size:13px;color:#b9c8de;margin:12px 0 6px}
+.f{position:relative}
+input{width:100%;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(4,4,6,.8);color:#fff;font:600 16px 'Cairo',sans-serif;padding:0 14px;outline:none;transition:.2s;text-align:right}
+input:focus{border-color:#D7262E;box-shadow:0 0 0 3px rgba(215,38,46,.30)}
+select{width:100%;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(4,4,6,.8);color:#fff;font:600 16px 'Cairo',sans-serif;padding:0 14px;outline:none;direction:ltr;text-align:left}
+select:focus{border-color:#D7262E;box-shadow:0 0 0 3px rgba(215,38,46,.30)}
+option{background:#141417;color:#fff}
+input.bad{border-color:#ff5d6c}
+#pw{padding-left:48px}
+.eye{position:absolute;left:6px;top:6px;width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:#9fb2cc;cursor:pointer;font-size:12px;font-family:'Cairo'}
+.eye:hover{background:rgba(255,255,255,.1);color:#fff}
+.err{min-height:22px;margin-top:12px;font-size:13.5px;font-weight:600;color:#ff7b88}
+button.go{width:100%;height:50px;margin-top:4px;border:0;border-radius:12px;cursor:pointer;font:700 17px 'Cairo',sans-serif;color:#fff;background:linear-gradient(135deg,#E8333B,#B81D25);box-shadow:0 8px 24px rgba(215,38,46,.4);transition:.2s;position:relative;overflow:hidden}
+button.go:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button.go:disabled{opacity:.6;cursor:wait}
+.ft{margin-top:16px;font-size:11.5px;color:#6f84a3}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.lg{position:relative;width:min(340px,78vw);margin:-4px auto 20px}
+.lg img{display:block;width:100%;height:auto;position:relative;z-index:2}
+.lg .bloom{position:absolute;inset:8% 6%;z-index:1;border-radius:50%;background:radial-gradient(circle,rgba(215,38,46,.75),rgba(215,38,46,0) 68%);filter:blur(18px);opacity:.4;transform:scale(.94);animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:1;transform:scale(1.08)}}
+.lg .sweep{position:absolute;inset:0;z-index:3;width:100%;height:auto;pointer-events:none;filter:brightness(2.4) saturate(.2);-webkit-mask-image:linear-gradient(105deg,transparent 42%,#000 50%,transparent 58%);-webkit-mask-size:300% 100%;-webkit-mask-repeat:no-repeat;-webkit-mask-position:130% 0;animation:spec 7s ease-in-out infinite}
+@keyframes spec{0%,55%{-webkit-mask-position:130% 0}100%{-webkit-mask-position:-30% 0}}
+.tag{font-size:10.5px;color:#8b8f97;letter-spacing:.32em;direction:ltr;margin:2px 0 6px}.tag i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#D7262E;vertical-align:middle;margin:0 .6em}
+@media (prefers-reduced-motion:reduce){.lg .bloom{opacity:.7;transform:none}.lg .sweep{display:none}}
+</style></head><body><div class="grid"></div><div class="glow"></div>
+<form class="panel" id="p" autocomplete="off" novalidate>
+<div class="lg"><div class="bloom"></div><img src="xg-logo.png" alt="X GYM" draggable="false"><img class="sweep" src="xg-logo.png" alt="" draggable="false"></div>
+<div class="tag">TRAIN HARDER<i></i>BE STRONGER</div>
+<div class="agency">وكالة السعودي للبرمجيات</div><div class="line"></div>
+<h1>مرحباً بك</h1><div class="sub" id="sub">أدخل كلمة المرور للمتابعة</div>
+<div id="s1"><label for="acct">الحساب</label><div class="f"><select id="acct"><option value="admin">Admin</option><option value="S3">S3</option><option value="F1">F1</option></select></div><label for="pw">كلمة المرور</label><div class="f"><input id="pw" type="password" maxlength="128" autocomplete="off" autofocus><button type="button" class="eye" data-t="pw" aria-label="إظهار كلمة المرور" title="إظهار / إخفاء">إظهار</button></div></div>
+<div id="s2" style="display:none"><label for="n1">كلمة المرور الجديدة (8 أحرف على الأقل)</label><div class="f"><input id="n1" type="password" maxlength="128" autocomplete="off"><button type="button" class="eye" data-t="n1" aria-label="إظهار" title="إظهار / إخفاء">إظهار</button></div>
+<label for="n2">تأكيد كلمة المرور الجديدة</label><div class="f"><input id="n2" type="password" maxlength="128" autocomplete="off"><button type="button" class="eye" data-t="n2" aria-label="إظهار" title="إظهار / إخفاء">إظهار</button></div></div>
+<div class="err" id="err" role="alert"></div>
+<button class="go" id="go" type="submit">تسجيل الدخول</button>
+<div class="ft">X GYM</div>
+</form>
+<script>
+const $=id=>document.getElementById(id),pw=$('pw'),n1=$('n1'),n2=$('n2'),err=$('err'),go=$('go'),p=$('p');
+let step=1,cur='';
+function show(m,w){err.textContent=m||'';for(const i of [pw,n1,n2])i.classList.remove('bad');if(m&&w)for(const i of w)i.classList.add('bad');if(m){p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}}
+document.querySelectorAll('.eye').forEach(b=>b.onclick=()=>{const i=$(b.dataset.t),h=i.type==='password';i.type=h?'text':'password';b.textContent=h?'إخفاء':'إظهار';b.setAttribute('aria-label',h?'إخفاء كلمة المرور':'إظهار كلمة المرور');i.focus()});
+pw.oninput=n1.oninput=n2.oninput=()=>show('');
+// a reload of this page never keeps a half-finished forced-change session
+window.xg.authState().then(s=>{if(s&&s.authed)window.xg.logout()}).catch(()=>{});
+p.addEventListener('submit',async ev=>{ev.preventDefault();
+ if(step===1){
+  const b=pw.value; if(!b){pw.focus();return show('أدخل كلمة المرور.',[pw])}
+  go.disabled=true;go.textContent='جارٍ التحقق...';
+  try{const r=await window.xg.login($('acct').value,b);
+   if(r&&r.ok){ if(r.mustChange){cur=b;pw.value='';step=2;$('s1').style.display='none';$('s2').style.display='block';$('sub').textContent='لأمانك، غيّر كلمة المرور الأولية قبل المتابعة';go.textContent='حفظ والمتابعة';go.disabled=false;n1.focus();show('');return}
+    go.textContent='تم الدخول';return}
+   pw.value='';show((r&&r.error)||'كلمة المرور غير صحيحة.',[pw]);pw.focus();
+  }catch(e){show('تعذر تسجيل الدخول. أعد المحاولة.')}
+  go.disabled=false;go.textContent='تسجيل الدخول';
+ } else {
+  if(!n1.value){n1.focus();return show('أدخل كلمة المرور الجديدة.',[n1])}
+  go.disabled=true;
+  try{const r=await window.xg.changePassword(cur,n1.value,n2.value);
+   if(r&&r.ok){cur='';go.textContent='تم الحفظ';return}
+   show((r&&r.error)||'تعذر تغيير كلمة المرور.',[n1,n2]);
+  }catch(e){show('تعذر تغيير كلمة المرور.')}
+  go.disabled=false;
+ }});
+</script></body></html>
